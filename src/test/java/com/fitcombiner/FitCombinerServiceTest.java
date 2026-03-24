@@ -1,5 +1,7 @@
 package com.fitcombiner;
 
+import com.fitcombiner.io.FitDecoder;
+import com.fitcombiner.io.FitEncoder;
 import com.fitcombiner.model.FitFile;
 import com.fitcombiner.service.FitCombinerService;
 import org.junit.jupiter.api.*;
@@ -14,6 +16,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 public class FitCombinerServiceTest {
 
     private List<File> files;
+    private final FitCombinerService service = new FitCombinerService(new FitDecoder(), new FitEncoder());
 
     @BeforeEach
     void setup(TestInfo testInfo){
@@ -37,14 +40,14 @@ public class FitCombinerServiceTest {
     @Test
     @Tag("FileList")
     void mergeAll_withValidFiles_mergesSuccessfully(){
-        FitFile mergedFile = FitCombinerService.mergeAll(files);
+        FitFile mergedFile = service.mergeAll(files);
         assertThat(mergedFile).isNotNull();
     }
 
     @Test
     void mergeAll_withEmptyFiles_throwsException(){
         List<File> emptyFileList = new ArrayList<>();
-        assertThatThrownBy(() -> FitCombinerService.mergeAll(emptyFileList))
+        assertThatThrownBy(() -> service.mergeAll(emptyFileList))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("At least two valid files are required!");
     }
@@ -54,7 +57,7 @@ public class FitCombinerServiceTest {
         List<File> nullFileList = new ArrayList<>();
         nullFileList.add(null);
 
-        assertThatThrownBy(() -> FitCombinerService.mergeAll(nullFileList))
+        assertThatThrownBy(() -> service.mergeAll(nullFileList))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("At least two valid files are required!");
     }
@@ -65,7 +68,7 @@ public class FitCombinerServiceTest {
         overLappingFileList.add(new File("src/test/resources/FullActivity.fit"));
         overLappingFileList.add(new File("src/test/resources/splittedActivity2.fit"));
 
-        assertThatThrownBy(() -> FitCombinerService.mergeAll(overLappingFileList))
+        assertThatThrownBy(() -> service.mergeAll(overLappingFileList))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("Error while merging FIT files: Both files are overlapping.");
     }

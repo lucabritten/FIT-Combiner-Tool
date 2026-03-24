@@ -6,12 +6,21 @@ import com.fitcombiner.model.FitFile;
 import com.fitcombiner.util.FitMathUtils;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
 
 public class FitCombinerService {
 
-    public static FitFile mergeAll(List<File> files){
+    private final FitDecoder fitDecoder;
+    private final FitEncoder fitEncoder;
+
+    public FitCombinerService(FitDecoder fitDecoder, FitEncoder fitEncoder) {
+        this.fitDecoder = fitDecoder;
+        this.fitEncoder = fitEncoder;
+    }
+
+    public FitFile mergeAll(List<File> files){
         if(files == null || files.size() < 2 || files.get(0) == null)
             throw new IllegalArgumentException("At least two valid files are required!");
 
@@ -21,10 +30,10 @@ public class FitCombinerService {
             List<FitFile> decodedFitFiles = decodeAndSort(files);
 
             FitFile mergedActivity = decodedFitFiles.stream()
-                    .reduce(FitCombinerService::merge)
+                    .reduce(this::merge)
                     .orElseThrow(() -> new RuntimeException("No files to merge"));
 
-            FitEncoder.encode(mergedActivity, outputPath);
+            fitEncoder.encode(mergedActivity, outputPath);
 
             System.out.println("Merged activities successfully!");
             System.out.println("Output path: " + outputPath);
@@ -37,14 +46,20 @@ public class FitCombinerService {
         }
     }
 
-    private static List<FitFile> decodeAndSort(List<File> files){
+    private List<FitFile> decodeAndSort(List<File> files) {
         return files.stream()
-                .map(file -> FitDecoder.decode(file.getAbsolutePath()))
+                .map(file -> {
+                    try {
+                        return fitDecoder.decode(file.getAbsolutePath());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                })
                 .sorted(Comparator.comparing(FitFile::getStartTime))
                 .toList();
     }
 
-    private static FitFile merge(FitFile firstFile, FitFile secondFile){
+    private FitFile merge(FitFile firstFile, FitFile secondFile){
         if(firstFile == null || secondFile == null)
             throw new IllegalArgumentException("Cannot merge null FitFile.");
         if(FitMathUtils.calcDelta(firstFile, secondFile) < 0)
@@ -70,26 +85,26 @@ public class FitCombinerService {
     }
 
     private static void mergeRecordMesgData(FitFile combinedFitFile, FitFile firstFile, FitFile secondFile){
-        combinedFitFile.addTimeStampValues(firstFile.getTimeStamps());
-        combinedFitFile.addTimeStampValues(secondFile.getTimeStamps());
+        combinedFitFile.addAllTimeStampValues(firstFile.getTimeStamps());
+        combinedFitFile.addAllTimeStampValues(secondFile.getTimeStamps());
 
-        combinedFitFile.addHeartRateValues(firstFile.getHeartRate());
-        combinedFitFile.addHeartRateValues(secondFile.getHeartRate());
+        combinedFitFile.addAllHeartRateValues(firstFile.getHeartRate());
+        combinedFitFile.addAllHeartRateValues(secondFile.getHeartRate());
 
-        combinedFitFile.addCadenceValues(firstFile.getCadence());
-        combinedFitFile.addCadenceValues(secondFile.getCadence());
+        combinedFitFile.addAllCadenceValues(firstFile.getCadence());
+        combinedFitFile.addAllCadenceValues(secondFile.getCadence());
 
-        combinedFitFile.addDistanceValues(firstFile.getDistance());
-        combinedFitFile.addDistanceValues(secondFile.getDistance());
+        combinedFitFile.addAllDistanceValues(firstFile.getDistance());
+        combinedFitFile.addAllDistanceValues(secondFile.getDistance());
 
-        combinedFitFile.addSpeedValues(firstFile.getSpeed());
-        combinedFitFile.addSpeedValues(secondFile.getSpeed());
+        combinedFitFile.addAllSpeedValues(firstFile.getSpeed());
+        combinedFitFile.addAllSpeedValues(secondFile.getSpeed());
 
-        combinedFitFile.addLatPositionValues(firstFile.getLatPosition());
-        combinedFitFile.addLatPositionValues(secondFile.getLatPosition());
+        combinedFitFile.addAllLatPositionValues(firstFile.getLatPosition());
+        combinedFitFile.addAllLatPositionValues(secondFile.getLatPosition());
 
-        combinedFitFile.addLongPositionValues(firstFile.getLongPosition());
-        combinedFitFile.addLongPositionValues(secondFile.getLongPosition());
+        combinedFitFile.addAllLongPositionValues(firstFile.getLongPosition());
+        combinedFitFile.addAllLongPositionValues(secondFile.getLongPosition());
     }
 
     private static void mergeSessionMesgData(FitFile combinedFitFile, FitFile firstFile, FitFile secondFile){

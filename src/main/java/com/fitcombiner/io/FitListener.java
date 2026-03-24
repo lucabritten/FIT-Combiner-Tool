@@ -7,7 +7,8 @@ import com.fitcombiner.util.FitMathUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FitListener implements FileIdMesgListener,
+public class FitListener implements
+        FileIdMesgListener,
         RecordMesgListener,
         SessionMesgListener {
 
@@ -39,13 +40,13 @@ public class FitListener implements FileIdMesgListener,
 
     @Override
     public void onMesg(RecordMesg msg) {
-        fitFile.addTimeStampValues(combineDateTimeField(msg, RecordMesg.TimestampFieldNum));
-        fitFile.addHeartRateValues(combineDatafieldToList(msg, RecordMesg.HeartRateFieldNum, Short.class));
-        fitFile.addCadenceValues(combineDatafieldToList(msg, RecordMesg.CadenceFieldNum, Short.class));
-        fitFile.addDistanceValues(combineDatafieldToList(msg, RecordMesg.DistanceFieldNum, Float.class));
-        fitFile.addSpeedValues(combineDatafieldToList(msg, RecordMesg.SpeedFieldNum, Float.class));
-        fitFile.addLatPositionValues(combineDatafieldToList(msg, RecordMesg.PositionLatFieldNum, Integer.class));
-        fitFile.addLongPositionValues(combineDatafieldToList(msg, RecordMesg.PositionLongFieldNum, Integer.class));
+        fitFile.addAllTimeStampValues(combineDateTimeField(msg, RecordMesg.TimestampFieldNum));
+        fitFile.addAllHeartRateValues(combineDatafieldToList(msg, RecordMesg.HeartRateFieldNum, Short.class));
+        fitFile.addAllCadenceValues(combineDatafieldToList(msg, RecordMesg.CadenceFieldNum, Short.class));
+        fitFile.addAllDistanceValues(combineDatafieldToList(msg, RecordMesg.DistanceFieldNum, Float.class));
+        fitFile.addAllSpeedValues(combineDatafieldToList(msg, RecordMesg.SpeedFieldNum, Float.class));
+        fitFile.addAllLatPositionValues(combineDatafieldToList(msg, RecordMesg.PositionLatFieldNum, Integer.class));
+        fitFile.addAllLongPositionValues(combineDatafieldToList(msg, RecordMesg.PositionLongFieldNum, Integer.class));
     }
 
 

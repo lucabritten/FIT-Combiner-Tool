@@ -6,14 +6,13 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.fitcombiner</groupId>     <!-- Dein Paketname -->
-    <artifactId>fit-combiner</artifactId>  <!-- Projektname -->
-    <version>1.0.0</version>               <!-- Versionsnummer -->
+    <groupId>com.fitcombiner</groupId>
+    <artifactId>fit-combiner</artifactId>
+    <version>1.0.0</version>
     <packaging>jar</packaging>
 
     <name>FIT Combiner</name>
     <description>Ein Tool zum Kombinieren von Garmin FIT-Dateien</description>
-
 
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
@@ -22,22 +21,11 @@
 
     <build>
         <plugins>
-
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.11.0</version>
-                <configuration>
-                    <annotationProcessorPaths>
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                            <version>1.18.34</version>
-                        </path>
-                    </annotationProcessorPaths>
-                </configuration>
             </plugin>
-
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
@@ -51,7 +39,6 @@
                     </archive>
                 </configuration>
             </plugin>
-
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
@@ -79,13 +66,6 @@
     </build>
     <dependencies>
         <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <version>1.18.34</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
             <groupId>com.garmin</groupId>
             <artifactId>fit</artifactId>
             <version>[21.120.0,)</version>
@@ -99,9 +79,8 @@
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
-            <version>3.26.0</version>
+            <version>3.27.7</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
-
 </project>

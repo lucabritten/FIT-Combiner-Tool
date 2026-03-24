@@ -7,7 +7,7 @@ import java.io.File;
 
 public class FitEncoder {
 
-    public static void encode(FitFile fitFile, String outputPath){
+    public void encode(FitFile fitFile, String outputPath){
         try {
             FileEncoder encoder = new FileEncoder(
                     new File(outputPath),
@@ -24,28 +24,7 @@ public class FitEncoder {
             //Record Messages
             final int recordSize = fitFile.getTimeStamps().size();
             for (int i = 0; i < recordSize; i++) {
-                RecordMesg record = new RecordMesg();
-
-                if(i < fitFile.getTimeStamps().size())
-                    record.setTimestamp(fitFile.getTimeStamps().get(i));
-
-                if (i < fitFile.getHeartRate().size())
-                    record.setHeartRate(fitFile.getHeartRate().get(i));
-
-                if (i < fitFile.getCadence().size())
-                    record.setCadence(fitFile.getCadence().get(i));
-
-                if (i < fitFile.getDistance().size())
-                    record.setDistance(fitFile.getDistance().get(i));
-
-                if (i < fitFile.getSpeed().size())
-                    record.setSpeed(fitFile.getSpeed().get(i));
-
-                if (i < fitFile.getLatPosition().size())
-                    record.setPositionLat(fitFile.getLatPosition().get(i));
-
-                if (i < fitFile.getLongPosition().size())
-                    record.setPositionLong(fitFile.getLongPosition().get(i));
+                RecordMesg record = getRecordMesg(fitFile, i);
 
                 encoder.write(record);
             }
@@ -59,8 +38,6 @@ public class FitEncoder {
             session.setAvgSpeed(fitFile.getAvgSpeed());
             encoder.write(session);
 
-            System.out.println("TTT:" + session.getTotalTimerTime());
-
             //Activity Message
             ActivityMesg activity = new ActivityMesg();
             activity.setNumSessions(1);
@@ -73,5 +50,31 @@ public class FitEncoder {
         catch (Exception e){
             System.err.printf("Error encoding FIT file: %s", e.getMessage());
         }
+    }
+
+    private static RecordMesg getRecordMesg(FitFile fitFile, int i) {
+        RecordMesg record = new RecordMesg();
+
+        if(i < fitFile.getTimeStamps().size())
+            record.setTimestamp(fitFile.getTimeStamps().get(i));
+
+        if (i < fitFile.getHeartRate().size())
+            record.setHeartRate(fitFile.getHeartRate().get(i));
+
+        if (i < fitFile.getCadence().size())
+            record.setCadence(fitFile.getCadence().get(i));
+
+        if (i < fitFile.getDistance().size())
+            record.setDistance(fitFile.getDistance().get(i));
+
+        if (i < fitFile.getSpeed().size())
+            record.setSpeed(fitFile.getSpeed().get(i));
+
+        if (i < fitFile.getLatPosition().size())
+            record.setPositionLat(fitFile.getLatPosition().get(i));
+
+        if (i < fitFile.getLongPosition().size())
+            record.setPositionLong(fitFile.getLongPosition().get(i));
+        return record;
     }
 }
